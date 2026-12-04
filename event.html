@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.className+=" js";</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:ital@0;1&display=swap" rel="stylesheet">
+  <title>TIIP Event Registration</title>
+  <meta name="description" content="Mock-up of a TIIP training event page with eligibility-based registration, seat holds, admin approval, payment, and the attendee's profile." />
+  <meta name="theme-color" content="#101c3a" />
+  <link rel="stylesheet" href="assets/css/style.css?v=5" />
+  <link rel="stylesheet" href="assets/css/event.css?v=1" />
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <div class="brand-stack">
+        <a class="brand" href="index.html"><img class="mark" src="assets/img/tiip-mark.svg" alt="" width="46" height="46" /><span><b>TIIP</b><span>Community</span></span></a>
+        <a class="brand-khalil" href="https://khalilcenter.com" target="_blank" rel="noopener">Developed at Khalil Center ↗</a>
+      </div>
+      <button class="nav-toggle" aria-label="Toggle menu"><span></span></button>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="model.html">The Model</a></li>
+        <li><a href="community.html">Community</a></li>
+        <li><a href="index.html#directory">Find a Provider</a></li>
+        <li><a class="active" href="events.html">Events</a></li>
+        <li><a href="trainings.html">TIIP Trainings</a></li>
+        <li><a href="research.html">Research</a></li>
+        <li class="nav-cta"><a class="btn btn-primary btn-sm" href="join.html">Sign Up/Login</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Mock-up controls: lets a reviewer play each role. Not part of the production UI. -->
+  <div class="demo-bar" role="region" aria-label="Mock-up controls">
+    <div class="container">
+      <span class="demo-tag">Mock-up</span>
+      <div class="demo-field">
+        <label for="demo-persona">View as</label>
+        <select id="demo-persona">
+          <option value="visitor">Visitor (signed out)</option>
+          <option value="zaid">Zaid Mahmood · Level 0</option>
+          <option value="imran">Imran Baig · Level 1 in progress</option>
+          <option value="nadia">Nadia Bouchard · Level 1 completed</option>
+        </select>
+      </div>
+      <div class="demo-field">
+        <label for="demo-event">Event</label>
+        <select id="demo-event">
+          <option value="london-l1-2027">TIIP London · Level 1</option>
+          <option value="chicago-l2-2027">TIIP Chicago · Level 2 (sample)</option>
+        </select>
+      </div>
+      <div class="demo-tabs" role="tablist" aria-label="Screen">
+        <button type="button" data-screen="event" role="tab">Event page</button>
+        <button type="button" data-screen="profile" role="tab">Attendee profile</button>
+        <button type="button" data-screen="admin" role="tab">Admin console</button>
+        <button type="button" data-screen="spec" role="tab">Developer notes</button>
+      </div>
+      <div class="demo-clock">
+        Demo clock <b id="demo-now">—</b>
+        <button type="button" class="demo-btn" id="demo-skip" title="Move the demo clock forward to see holds and payment windows run out">+12 h</button>
+        <button type="button" class="demo-btn" id="demo-reset">Reset</button>
+      </div>
+      <div class="demo-hint" id="demo-hint" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1 · PUBLIC EVENT PAGE -->
+    <div class="scr" id="scr-event"></div>
+
+    <!-- 2 · ATTENDEE PROFILE (member portal) -->
+    <div class="scr" id="scr-profile" hidden></div>
+
+    <!-- 3 · ADMIN CONSOLE -->
+    <div class="scr" id="scr-admin" hidden></div>
+
+    <!-- 4 · DEVELOPER NOTES -->
+    <div class="scr" id="scr-spec" hidden>
+      <section class="page-head" style="padding-bottom:110px;">
+        <div class="container">
+          <div class="breadcrumb">Mock-up / Developer notes</div>
+          <p class="page-head-eyebrow">For the web team</p>
+          <h1>How event registration works</h1>
+          <p class="lead">One event template, two registration paths, a seat-hold timer, admin review, and a payment step. Everything below is what the clickable mock-up already does.</p>
+        </div>
+        <div class="page-head-wave"><svg viewBox="0 0 1440 56" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,32 C240,60 480,4 720,24 C960,44 1200,60 1440,28 L1440,56 L0,56 Z" fill="#fcfaf5"></path></svg></div>
+      </section>
+      <div class="container dv-wrap">
+        <h2>The two registration paths</h2>
+        <p class="dv-lead">Every event has a level. The level decides which path a signed-in member gets. Eligibility always comes from the member's TIIP record, never from what they type.</p>
+
+        <div class="dv-lane">
+          <h3>Level 1 · approval path</h3>
+          <p>For members at Level 0. Admin approval is needed because Level 1 is limited to people working in, studying, or connected to mental health.</p>
+          <div class="dv-flow">
+            <div class="nd"><b>Apply &amp; reserve</b><small>form + documents</small></div><span class="ar">→</span>
+            <div class="nd"><b>HELD</b><small>seat held 36 h (setting)</small></div><span class="ar">→</span>
+            <div class="nd"><b>Admin review</b><small>approve · ask for info · decline</small></div><span class="ar">→</span>
+            <div class="nd pay"><b>APPROVED</b><small>pay within 48 h (setting)</small></div><span class="ar">→</span>
+            <div class="nd pay"><b>PAID</b><small>seat confirmed, shows on profile</small></div><span class="ar">→</span>
+            <div class="nd end"><b>ATTENDED</b><small>confirmed by admin / back end</small></div>
+          </div>
+        </div>
+        <div class="dv-lane">
+          <h3>Level 2 · automatic path</h3>
+          <p>For members whose record shows Level 1 completed. No application and no review.</p>
+          <div class="dv-flow">
+            <div class="nd"><b>Eligibility check</b><small>certified level ≥ 1</small></div><span class="ar">→</span>
+            <div class="nd pay"><b>CHECKOUT</b><small>seat held 15 min while paying</small></div><span class="ar">→</span>
+            <div class="nd pay"><b>PAID</b><small>seat confirmed, shows on profile</small></div><span class="ar">→</span>
+            <div class="nd end"><b>ATTENDED</b><small>unlocks next steps</small></div>
+          </div>
+        </div>
+
+        <h2>Registration states</h2>
+        <div class="ev-table-wrap">
+          <table class="ev-table">
+            <thead><tr><th>State</th><th>Holds a seat?</th><th>Leaves this state when…</th><th>Email sent</th></tr></thead>
+            <tbody>
+              <tr><td><b>held</b></td><td>Yes</td><td>Admin approves → <b>approved</b>; asks for info → <b>info</b>; declines → <b>declined</b>; member withdraws → <b>withdrawn</b>; hold runs out before review → <b>expired</b> (or the hold is extended, depending on the setting)</td><td>Member: “Seat reserved, application in review”. Admin: “New Level 1 application”.</td></tr>
+              <tr><td><b>info</b></td><td>Yes</td><td>Member replies → <b>held</b> (fresh review window); no reply before the hold ends → <b>expired</b></td><td>Member: the admin's question. Admin: the reply.</td></tr>
+              <tr><td><b>approved</b></td><td>Yes</td><td>Payment succeeds → <b>paid</b>; payment window ends → <b>lapsed</b> (seat released, Level 1 approval kept)</td><td>Member: “Approved, pay by …”, plus a reminder 12 h before the deadline.</td></tr>
+              <tr><td><b>checkout</b></td><td>Yes, 15 min</td><td>Payment succeeds → <b>paid</b>; member leaves or the 15 min run out → record deleted</td><td>None</td></tr>
+              <tr><td><b>paid</b></td><td>Yes</td><td>Admin confirms attendance on every day → <b>attended</b>; member asks to cancel → <b>cancel_requested</b></td><td>Member: confirmation + receipt. Admin: payment received.</td></tr>
+              <tr><td><b>attended</b></td><td>—</td><td>End state. The certification journey moves on (Level 1: modules and case formulation).</td><td>Member: “Attendance confirmed, next steps”.</td></tr>
+              <tr><td><b>cancel_requested</b></td><td>Yes</td><td>Admin refunds → <b>refunded</b></td><td>Admin: request. Member: refund processed.</td></tr>
+              <tr><td><b>declined</b> · <b>expired</b> · <b>lapsed</b> · <b>withdrawn</b> · <b>refunded</b></td><td>No</td><td>End states. The seat goes back into the pool straight away.</td><td>Member is told why and what they can do next.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Eligibility rules</h2>
+        <div class="ev-table-wrap">
+          <table class="ev-table">
+            <thead><tr><th>Member's record</th><th>Level 1 event</th><th>Level 2 event</th></tr></thead>
+            <tbody>
+              <tr><td>Signed out</td><td>Sign in or create a free account</td><td>Sign in or create a free account</td></tr>
+              <tr><td>Level 0, never approved</td><td>Apply &amp; reserve a seat → admin approval → pay</td><td>Not eligible; link to Level 1 events</td></tr>
+              <tr><td>Level 0, already approved for Level 1 (e.g. an earlier window lapsed)</td><td>Pay straight away (15-minute checkout hold)</td><td>Not eligible</td></tr>
+              <tr><td>Enrolled in Level 1, not yet passed</td><td>Already enrolled</td><td>Not yet eligible; shows what is left (case formulation review)</td></tr>
+              <tr><td>Level 1 completed (certified)</td><td>Already completed; link to Level 2 events</td><td>Eligible automatically → pay</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-1">Level 1 approval is stored on the <b>member</b>, not only on the registration. If an approved member misses the payment window or picks a different Level 1 event, they don't have to apply again.</p>
+
+        <h2>Data the system needs</h2>
+<div class="dv-code">Event {
+  id, slug, title, level (1 | 2), start_date, end_date, timezone,
+  venue { name, address, map_url, about }, hotels[], schedule[ { date, start, end, sessions[] } ],
+  speakers[], partner, capacity, tuition[ { code: "general" | "student", amount, currency, needs_proof } ],
+  registration_opens, registration_closes, hold_hours (default 36), pay_window_hours (default 48),
+  on_hold_expiry ("release" | "extend"), status (draft | published | closed)
+}
+
+Registration {
+  id, event_id, member_id, path ("approval" | "auto"), status (see the states table),
+  rate_code, application { category, role, organisation, credential, statement, documents[] },
+  hold_expires_at, approved_at, approved_by, pay_by, paid_at,
+  admin_message, member_reply, decline_reason,
+  attendance { "2027-01-14": true, ... }, created_at, history[ { at, actor, action } ]
+}
+
+Member.eligibility { level1: "none" | "approved" | "declined", approved_at, approved_by }
+Member.certified_level   // already in the portal: 0, 1, 2, fully certified
+
+Payment {
+  id, registration_id, provider ("stripe"), provider_payment_id, amount, currency,
+  discount_code, status ("succeeded" | "failed" | "refunded"), card_brand, card_last4,
+  receipt_number, created_at, refunded_at, needs_student_check
+}</div>
+
+        <h2>Timers and background jobs</h2>
+        <ul>
+          <li><b>Hold expiry.</b> A scheduled job (every few minutes) moves <code>held</code> / <code>info</code> past <code>hold_expires_at</code> to <code>expired</code>, unless the event is set to extend holds until reviewed.</li>
+          <li><b>Payment window.</b> The same job moves <code>approved</code> past <code>pay_by</code> to <code>lapsed</code>, and sends a reminder 12 hours before.</li>
+          <li><b>Checkout hold.</b> A 15-minute hold is created when checkout opens and deleted if payment doesn't finish.</li>
+          <li><b>Seat count.</b> Seats in use = held + info + approved + checkout + paid + cancel_requested. Do the check and the insert in one transaction so two people can't take the last seat.</li>
+        </ul>
+
+        <h2>Payment module</h2>
+        <ul>
+          <li>The mock-up assumes a hosted card form such as <b>Stripe Payment Element</b>, so card numbers never reach TIIP's servers. Apple Pay and Google Pay come with it.</li>
+          <li>Create the payment on the server from the registration (amount, currency, rate, discount). Never trust a price sent by the browser.</li>
+          <li>Mark a registration <code>paid</code> only from the provider's webhook (<code>payment_intent.succeeded</code>), with an idempotency key per registration so a double click can't charge twice.</li>
+          <li>Declined cards stay on the checkout with a clear message. Try card <code>4000 0000 0000 0002</code> in the mock-up to see it.</li>
+          <li>Student tuition needs proof. On the Level 1 path the admin checks it during review. On the Level 2 path the member uploads it at checkout and the admin checks it afterwards (flagged in Payments).</li>
+          <li>Refunds start from the admin console and go through the provider's refund API. The receipt and the member's profile both update.</li>
+        </ul>
+
+        <h2>Suggested endpoints</h2>
+<div class="dv-code">GET  /events/:slug                         public event page data + seats left
+GET  /events/:slug/eligibility             what the signed-in member can do (path, reason)
+POST /events/:slug/registrations           Level 1: application + seat hold
+POST /registrations/:id/withdraw
+POST /registrations/:id/reply              answer an admin's question
+POST /registrations/:id/checkout           creates the payment (or 15-min hold for Level 2) → client secret
+POST /webhooks/payments                    provider webhook → paid / failed
+POST /registrations/:id/cancel-request
+GET  /me/events                            the attendee's profile list
+
+Admin
+GET  /admin/events/:id/registrations?status=
+POST /admin/registrations/:id/approve | request-info | decline
+POST /admin/registrations/:id/attendance   { date, present }   ← the back-end piece in progress
+POST /admin/payments/:id/refund
+PATCH /admin/events/:id                    capacity, hold_hours, pay_window_hours, on_hold_expiry</div>
+
+        <h2>What attendance confirmation unlocks</h2>
+        <p>When every day of a paid registration is marked present, the registration becomes <code>attended</code> and the existing certification journey in the portal ticks “Attend the Level 1 training”. For Level 1 the member's next steps are the modules and the TIIP Case Formulation Sheet; once an admin passes it they are Level 1 certified and Level 2 events open to them automatically.</p>
+
+        <h2>Questions for TIIP to decide</h2>
+        <ol class="dv-q">
+          <li>How long is the seat hold: 24 or 36 hours? And if the team hasn't reviewed in time, should the seat be released or the hold extended? (Both are settings in the admin console.)</li>
+          <li>How long does an approved applicant have to pay: 24, 48, or 72 hours?</li>
+          <li>Should a Level 1 approval carry over to other Level 1 events, or be per event? The mock-up carries it over.</li>
+          <li>Which currency for UK events? The London page currently lists USD.</li>
+          <li>Cancellation and refund policy, and whether seats can be transferred to another person or event.</li>
+          <li>Should organisations be able to pay by invoice for staff? Not in the mock-up.</li>
+          <li>Should there be a waitlist when an event is full, with an automatic offer when a seat frees up?</li>
+        </ol>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" aria-label="TIIP Community home"><img class="logo-full" src="assets/img/tiip-logo-light.svg" alt="TIIP — Traditional Islamically Integrated Psychotherapy" width="320" height="74" /></a>
+          <a class="dev-at" href="https://khalilcenter.com" target="_blank" rel="noopener">Developed at Khalil Center ↗</a>
+          <p class="mt-1">A professional home for clinicians practicing Traditional Islamically Integrated Psychotherapy.</p>
+        </div>
+        <div><h4>Explore</h4><a href="model.html">The Model</a><a href="community.html">Community</a><a href="trainings.html">TIIP Trainings</a><a href="portal.html#learning">Member Resources</a><a href="research.html">Research</a></div>
+        <div><h4>Participate</h4><a href="events.html">Events</a><a href="community.html">Case Consultation</a><a href="join.html">Member Login</a></div>
+        <div><h4>Connect</h4><a href="mailto:hello@tiip.community">hello@tiip.community</a><a href="#">Newsletter</a><a href="#">Contact</a></div>
+      </div>
+      <div class="footer-bottom"><span>© <span id="year">2026</span> TIIP Community. All rights reserved.</span><span>tiip.community — a mock-up demonstration site</span></div>
+    </div>
+  </footer>
+
+  <!-- Modals are filled by event.js -->
+  <div class="x-overlay" id="x-overlay" hidden><div class="x-modal" id="x-modal" role="dialog" aria-modal="true"></div></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="assets/js/main.js?v=5"></script>
+  <script src="assets/js/event.js?v=1"></script>
+</body>
+</html>

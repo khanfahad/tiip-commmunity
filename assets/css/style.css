@@ -569,6 +569,7 @@ section { padding: clamp(70px, 9vw, 110px) 0; position: relative; }
 .cal-ev.webinar { background: var(--emerald-500); }
 .cal-ev.retreat { background: var(--plum-700); }
 .cal-ev.conference { background: var(--emerald-800); }
+a.cal-ev:hover { color: #fff; text-decoration: underline; }
 .cal-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--cream-300); font-size: .8rem; color: var(--ink-500); }
 .cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .cal-legend i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }

@@ -15,7 +15,9 @@
     { title: "Advanced Supervision Cohort", y: 2026, m: 7, d: 6, cat: "training" },
     { title: "Practitioner Retreat: Caring for the Caregiver", y: 2026, m: 8, d: 19, cat: "retreat" },
     { title: "Annual TIIP Conference 2026", y: 2026, m: 9, d: 16, cat: "conference" },
-    { title: "Research Methods in Integrated Psychotherapy", y: 2026, m: 10, d: 4, cat: "webinar" }
+    { title: "Research Methods in Integrated Psychotherapy", y: 2026, m: 10, d: 4, cat: "webinar" },
+    { title: "TIIP London, 2027 — Level 1", y: 2027, m: 0, d: 14, cat: "training", href: "event.html?e=london-l1-2027" },
+    { title: "TIIP Chicago, 2027 — Level 2 (sample)", y: 2027, m: 3, d: 22, cat: "training", href: "event.html?e=chicago-l2-2027" }
   ];
 
   var MONTHS = ["January", "February", "March", "April", "May", "June",
@@ -60,7 +62,9 @@
       html += '<div class="cal-day' + (dayEvents.length ? " has" : "") + (isToday ? " today" : "") + '">' +
         '<span class="dnum">' + day + "</span>" +
         dayEvents.map(function (e) {
-          return '<span class="cal-ev ' + e.cat + '" title="' + esc(e.title) + '">' + esc(e.title) + "</span>";
+          return e.href
+            ? '<a class="cal-ev ' + e.cat + '" href="' + esc(e.href) + '" title="' + esc(e.title) + '">' + esc(e.title) + "</a>"
+            : '<span class="cal-ev ' + e.cat + '" title="' + esc(e.title) + '">' + esc(e.title) + "</span>";
         }).join("") +
         "</div>";
     }
