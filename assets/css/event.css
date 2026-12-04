@@ -223,7 +223,7 @@
 .reg-body textarea:focus, .x-form textarea:focus, .x-form input:focus, .x-form select:focus { outline: none; border-color: var(--emerald-500); box-shadow: 0 0 0 4px var(--emerald-50); background: #fff; }
 
 /* ---------- Modals (application, checkout, receipt) ---------- */
-.x-overlay { position: fixed; inset: 0; z-index: 300; background: rgba(10,18,38,.62); backdrop-filter: blur(4px); display: grid; place-items: start center; overflow-y: auto; padding: 32px 16px; }
+.x-overlay { position: fixed; inset: 0; z-index: 300; background: rgba(10,18,38,.62); backdrop-filter: blur(4px); display: grid; grid-template-columns: minmax(0, 1fr); place-items: start center; overflow-y: auto; padding: 32px 16px; }
 .x-overlay[hidden] { display: none !important; }
 .x-modal { position: relative; width: 100%; max-width: 720px; background: #fff; border-radius: 24px; box-shadow: var(--shadow-lg); padding: 30px 32px; animation: pop .25s ease; }
 .x-modal.wide { max-width: 940px; }
@@ -231,7 +231,8 @@
 .x-modal .sub { color: var(--ink-500); margin-bottom: 18px; }
 .x-close { position: absolute; top: 14px; right: 16px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--cream-100); font-size: 1.4rem; line-height: 1; cursor: pointer; color: var(--ink-700); }
 .x-close:hover { background: var(--cream-200); }
-@media (max-width: 600px) { .x-modal { padding: 24px 18px; border-radius: 18px; } }
+.x-modal .btn { max-width: 100%; white-space: normal; text-align: center; line-height: 1.25; }
+@media (max-width: 600px) { .x-modal { padding: 24px 18px; border-radius: 18px; } .x-form button[type=submit] { width: 100%; justify-content: center; } }
 .x-form .f { margin-bottom: 14px; }
 .x-form label.l { display: block; font-size: .86rem; font-weight: 700; color: var(--ink-800); margin-bottom: 6px; }
 .x-form .hint { font-size: .8rem; color: var(--ink-500); margin-top: 4px; }
@@ -252,6 +253,15 @@
 .form-err { background: #fdeef0; color: #7d1a26; border-radius: 10px; padding: 10px 12px; font-size: .88rem; margin-bottom: 12px; }
 .form-err[hidden] { display: none; }
 .file-list { font-size: .84rem; color: var(--emerald-700); margin-top: 4px; }
+.ap-proof { border: 1px solid var(--emerald-300); background: var(--emerald-50); border-radius: 12px; padding: 12px 14px; }
+.ap-proof .hint { margin: 0 0 8px; color: var(--ink-700); }
+.ap-proof input[type=file] { max-width: 100%; font-size: .86rem; }
+.req { display: inline-block; margin-left: 6px; padding: .1em .55em; border-radius: 999px; background: var(--gold-100); color: var(--gold-700); font-size: .7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; }
+.file-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.fchip { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; overflow-wrap: anywhere; background: #fff; border: 1px solid var(--emerald-300); border-radius: 8px; padding: .25em .6em; color: var(--ink-800); }
+.fchip em { color: var(--ink-500); font-style: normal; }
+.fchip .linkbtn { font-size: .8rem; color: #a3202f; }
+.file-list .none { color: #7d1a26; }
 
 /* Checkout */
 .ck-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 26px; }
@@ -381,6 +391,8 @@
 .ad-kv small { display: block; color: var(--ink-500); font-size: .76rem; font-weight: 700; }
 .ad-docs { display: flex; flex-wrap: wrap; gap: 6px; }
 .ad-docs span { font-size: .8rem; background: var(--cream-100); border: 1px solid var(--cream-200); border-radius: 8px; padding: .2em .55em; }
+.ad-proof { grid-column: 1 / -1; }
+.ad-exp { margin-top: 5px; font-size: .8rem; color: var(--ink-500); }
 .ad-quote { font-size: .9rem; color: var(--ink-700); background: var(--cream-50); border-left: 3px solid var(--gold-400); padding: 8px 12px; border-radius: 0 10px 10px 0; margin: 8px 0; }
 .ad-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
 .ad-acts input { flex: 1 1 220px; font: inherit; font-size: 16px; padding: .55em .8em; border: 1px solid var(--cream-300); border-radius: 10px; background: var(--cream-50); }

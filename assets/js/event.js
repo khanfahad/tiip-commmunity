@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  var KEY = "tiip-event-demo-v1";
+  var KEY = "tiip-event-demo-v2";
   var MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
   var ADMIN = "Musa Adem";
   var CHECKOUT_MIN = 15;
@@ -23,12 +23,18 @@
   ];
 
   var CATEGORIES = [
-    { code: "student", label: "Graduate student in a mental health field", hint: "Counselling, psychology, social work, marriage & family therapy, etc." },
-    { code: "professional", label: "Mental health professional", hint: "Therapist, psychotherapist, psychiatrist, counsellor, etc." },
-    { code: "chaplain", label: "Chaplain with mental health training", hint: "" },
-    { code: "seminary", label: "Islamic seminary graduate with a psychology or mental health background", hint: "" },
-    { code: "other", label: "Something else", hint: "Tell us about your connection to the field and the team will review it." }
+    { code: "student", label: "Graduate student in a mental health field", hint: "Counselling, psychology, social work, marriage & family therapy, etc.",
+      proof: "Upload your student ID, a transcript, or an enrolment letter for your mental health programme." },
+    { code: "professional", label: "Mental health professional", hint: "Therapist, psychotherapist, psychiatrist, counsellor, etc.",
+      proof: "Upload your licence or professional registration (for example HCPC, BACP, UKCP or a state licence)." },
+    { code: "chaplain", label: "Chaplain with mental health training", hint: "",
+      proof: "Upload your chaplaincy certificate and a certificate for your mental health training." },
+    { code: "seminary", label: "Islamic seminary graduate with a psychology or mental health background", hint: "",
+      proof: "Upload your seminary certificate and evidence of your psychology or mental health study." },
+    { code: "other", label: "Another mental health qualification", hint: "Tell us which qualification or training you hold and the team will check it.",
+      proof: "Upload the certificate or other proof of your mental health qualification or training." }
   ];
+  function catOf(c) { return CATEGORIES.filter(function (k) { return k.code === c; })[0] || CATEGORIES[CATEGORIES.length - 1]; }
   function catLabel(c) { var x = CATEGORIES.filter(function (k) { return k.code === c; })[0]; return x ? x.label : c; }
 
   var ELEMENTS = [["عقل", "ʿAql", "Cognition"], ["نفس", "Nafs", "Behavioural inclinations"], ["روح", "Rūḥ", "Spirit"], ["إحساس", "Iḥsās", "Emotions"]];
@@ -175,18 +181,25 @@
       elig: { zaid: { l1: "none" }, imran: { l1: "approved", at: t - 200 * DAY, by: ADMIN }, nadia: { l1: "approved", at: t - 300 * DAY, by: ADMIN } }
     };
     Object.keys(EVENTS).forEach(function (id) {
-      s.settings[id] = { capacity: EVENTS[id].capacity, holdHours: 36, payHours: 48, onExpiry: "release" };
+      s.settings[id] = { capacity: EVENTS[id].capacity, holdHours: 72, payHours: 48, onExpiry: "release" };
     });
     var cats = ["professional", "student", "professional", "chaplain", "professional", "seminary", "student", "professional"];
     var methods = ["Visa •••• 4242", "Mastercard •••• 4444", "Visa •••• 1881", "Apple Pay · Visa", "Amex •••• 0005"];
     var n = 1000;
+    var DOCS = {
+      student: function (nm) { return nm.replace(/\s+/g, "_") + "_enrolment_letter.pdf"; },
+      professional: function (nm) { return nm.replace(/\s+/g, "_") + "_registration_certificate.pdf"; },
+      chaplain: function () { return "Chaplaincy_and_counselling_certificates.pdf"; },
+      seminary: function () { return "Seminary_certificate_and_transcript.pdf"; },
+      other: function () { return "Certificate.pdf"; }
+    };
     function add(evId, name, status, o) {
       var e = EVENTS[evId];
       n++;
       var r = {
         id: "r" + n, ev: evId, who: null, name: name, email: name.toLowerCase().replace(/[^a-z]+/g, ".") + "@example.org",
         path: e.level === 1 ? "approval" : "auto", status: status, category: o.cat || "professional",
-        role: o.role || "", org: o.org || "", cred: o.cred || "", docs: o.docs || [], statement: o.st || "", rate: o.rate || "general",
+        role: o.role || "", org: o.org || "", cred: o.cred || "", docs: o.docs || (e.level === 1 ? [DOCS[o.cat || "professional"](name)] : []), statement: o.st || "", rate: o.rate || "general",
         created: t - (o.ago || 10) * HOUR, holdExp: o.hold ? t + o.hold * HOUR : null,
         approvedAt: o.appAgo ? t - o.appAgo * HOUR : null, payBy: o.payIn ? t + o.payIn * HOUR : null,
         paidAt: null, amount: 0, att: {}, info: o.info || "", reply: "", reason: o.reason || "", reminded: !!o.reminded, payment: null
@@ -211,16 +224,16 @@
     add(L, "Omar Farah", "approved", { role: "Psychotherapist", org: "NHS Talking Therapies", cred: "UKCP registered", ago: 40, appAgo: 18, payIn: 30 });
     add(L, "Noor Hassan", "approved", { cat: "student", rate: "student", role: "MSc Psychology", org: "Sample University", ago: 60, appAgo: 42, payIn: 6, reminded: true });
     add(L, "Hafsa Karim", "held", { cat: "student", rate: "student", role: "Doctorate in Counselling Psychology, year 1", org: "Sample University",
-      cred: "Student no. 1934027", docs: ["Hafsa_Karim_student_ID.pdf"], ago: 16, hold: 20,
+      cred: "Student no. 1934027", docs: ["Hafsa_Karim_student_ID.pdf"], ago: 16, hold: 56,
       st: "I'm training as a counselling psychologist and want a framework that lets me work with Muslim clients' faith rather than around it." });
     add(L, "Mustafa Sharif", "held", { cat: "chaplain", role: "Muslim chaplain", org: "Sample Hospital NHS Trust", cred: "Certificate in Pastoral Counselling (2022)",
-      docs: ["Pastoral_counselling_certificate.pdf"], ago: 5, hold: 31,
+      docs: ["Chaplaincy_certificate.pdf", "Pastoral_counselling_certificate.pdf"], ago: 5, hold: 67,
       st: "Much of my chaplaincy work touches on anxiety and grief. I'd like a structured, Islamically grounded way to understand what I'm seeing and when to refer." });
-    add(L, "Amira Saleh", "info", { cat: "seminary", role: "ʿĀlimah graduate and peer-support volunteer", org: "Sample Institute", docs: ["Alimah_certificate.pdf"], ago: 26, hold: 33,
+    add(L, "Amira Saleh", "info", { cat: "seminary", role: "ʿĀlimah graduate and peer-support volunteer", org: "Sample Institute", docs: ["Alimah_certificate.pdf"], ago: 26, hold: 60,
       st: "I completed the ʿālimah programme and volunteer with a women's peer-support line. I want to understand how traditional concepts of the nafs relate to therapy.",
-      info: "Thank you for applying. Could you tell us about any mental health training you've had (courses, supervision or qualifications) and upload a certificate if you have one?" });
-    add(L, "Jordan Ellis", "declined", { cat: "other", role: "Life coach", org: "Self-employed", ago: 50, st: "I'd like to add Islamic content to my coaching sessions.",
-      reason: "Level 1 is for people who work in, study, or have training in mental health. We'd suggest starting with the free Level 0 series." });
+      info: "Thank you for applying. Your ʿālimah certificate came through, but we couldn't see a mental health qualification. Could you upload a certificate for any mental health training you've completed?" });
+    add(L, "Jordan Ellis", "declined", { cat: "other", role: "Life coach", org: "Self-employed", docs: ["Life_coaching_certificate.pdf"], ago: 50, st: "I'd like to add Islamic content to my coaching sessions.",
+      reason: "Level 1 needs a mental health qualification, or current training toward one, and a coaching certificate doesn't count. We'd suggest starting with the free Level 0 series." });
     ["Sana Qureshi", "Maha Ali", "Farah Nadeem", "Omar Siddiqui", "Layla Haddad", "Yasir Anwar", "Hamza Sheikh", "Idris Mahmoud", "Tariq Mansour", "Ayesha Siddiqa", "Kareem Daniels"
     ].forEach(function (nm, i) {
       add(C, nm, "paid", { rate: i === 4 ? "student" : "general", needsCheck: i === 4, ago: 300 - i * 18, paidAgo: 300 - i * 18 });
@@ -228,7 +241,7 @@
     s.emails.push({ id: "e1", to: "Nadia Bouchard", subject: "Level 2 training posted: TIIP Chicago, 2027",
       body: "A new Level 2 · Intermediate training is open: Chicago, 22–25 April 2027.\nYou've completed Level 1, so you can register and pay straight away. No application needed.", at: t - 30 * HOUR });
     s.emails.push({ id: "e2", to: ADMIN, subject: "New Level 1 application: Mustafa Sharif",
-      body: "Mustafa Sharif applied for TIIP London, 2027 (chaplain).\nTheir seat is held until " + fmtDT(t + 31 * HOUR) + ". Review it in the admin console.", at: t - 5 * HOUR });
+      body: "Mustafa Sharif applied for TIIP London, 2027 (chaplain).\nTheir seat is held until " + fmtDT(t + 67 * HOUR) + ". Review it in the admin console.", at: t - 5 * HOUR });
     return s;
   }
 
@@ -547,12 +560,12 @@
 
   function secWho(e, st) {
     if (e.level === 1) {
-      return '<section class="ev-sec" id="who"><h2>Who should take this training</h2><p>Level 1 is for people who work in, study, or are connected to mental health:</p>' +
+      return '<section class="ev-sec" id="who"><h2>Who should take this training</h2><p>Level 1 is for people who hold a mental health qualification, or are training toward one:</p>' +
         '<ul class="ev-who">' + CATEGORIES.slice(0, 4).map(function (c) { return '<li><span class="ck">✓</span><span><b>' + esc(c.label) + "</b>" + (c.hint ? "<small>" + esc(c.hint) + "</small>" : "") + "</span></li>"; }).join("") + "</ul>" +
-        "<p>Not sure you qualify? Email <a href=\"mailto:events@tiip.community\">events@tiip.community</a>.</p>" +
+        "<p>When you reserve your seat you'll upload proof of your qualification, such as a licence or professional registration, a student ID or enrolment letter, or a chaplaincy or seminary certificate. Not sure you qualify? Email <a href=\"mailto:events@tiip.community\">events@tiip.community</a>.</p>" +
         "<h3>How Level 1 registration works</h3>" +
-        '<div class="ev-route"><div><span class="num">1</span><b>Reserve a seat and apply</b><small>A short form and a supporting document. Your seat is held for ' + st.holdHours + ' hours.</small></div>' +
-        '<div><span class="num">2</span><b>The TIIP team reviews it</b><small>We check your connection to the field. We may ask a question first.</small></div>' +
+        '<div class="ev-route"><div><span class="num">1</span><b>Reserve a seat and submit your qualification</b><small>A short form plus proof of your qualification. Your seat is held for ' + st.holdHours + ' hours.</small></div>' +
+        '<div><span class="num">2</span><b>The TIIP team checks your qualification</b><small>We check your qualification against the Level 1 requirements. We may ask a question first.</small></div>' +
         '<div><span class="num">3</span><b>Pay to confirm</b><small>Once approved you have ' + st.payHours + " hours to pay. Nothing is charged before then.</small></div></div></section>";
     }
     return '<section class="ev-sec" id="who"><h2>Who can register</h2><p>Level 2 is open to members who have completed Level 1. Your TIIP record already shows this, so there\'s no application: sign in, pay, and your seat is confirmed.</p>' +
@@ -631,20 +644,20 @@
     var full = c.free < 1;
 
     if (k === "signin") {
-      b = "<h3>Sign in to register</h3><p>" + (e.level === 1 ? "Level 1 needs a short application. You reserve a seat, the team approves it, then you pay." : "Level 2 is automatic if your record shows Level 1 completed.") + "</p>" +
+      b = "<h3>Sign in to register</h3><p>" + (e.level === 1 ? "Level 1 needs proof of a mental health qualification. You reserve a seat and upload it, the team checks it, then you pay." : "Level 2 is automatic if your record shows Level 1 completed.") + "</p>" +
         '<button class="btn btn-gold" data-act="signin">Sign in</button><button class="btn btn-outline" data-act="signin">Create a free account</button>';
       foot = "Demo: signing in picks Zaid (Level 0).";
     } else if (k === "apply") {
-      b = "<h3>Register for Level 1</h3><p>Level 1 is for people who work in, study, or are connected to mental health, so each application is reviewed.</p>" +
-        steps([["Reserve a seat and apply", "Your seat is held for " + st.holdHours + " hours", "now"], ["The TIIP team reviews it", "We may ask a question first"], ["Pay to confirm", "Within " + st.payHours + " hours of approval"]]) +
+      b = "<h3>Register for Level 1</h3><p>Level 1 needs a mental health qualification, or current training toward one, so the team checks each application.</p>" +
+        steps([["Reserve a seat and submit your qualification", "Your seat is held for " + st.holdHours + " hours", "now"], ["The TIIP team checks your qualification", "We may ask a question first"], ["Pay to confirm", "Within " + st.payHours + " hours of approval"]]) +
         (full ? '<div class="reg-msg warn"><b>This event is full</b>A waitlist is one of the open questions in the developer notes.</div><button class="btn btn-outline" disabled>Join the waitlist</button>'
-          : '<button class="btn btn-gold" data-act="apply">Reserve a seat &amp; apply</button>');
+          : '<button class="btn btn-gold" data-act="apply">Reserve a seat &amp; submit qualification</button>');
       foot = "No payment now. You only pay once you're approved.";
     } else if (k === "held") {
       var ended = r.holdExp && now() > r.holdExp;
       b = '<span class="reg-status st-wait">● Seat reserved · in review</span><h3>Your seat is held</h3>' +
         (ended ? '<div class="cd"><span>Hold extended until the team has reviewed</span><b>—</b></div>' : countdown("Hold ends in", r.holdExp, "on " + fmtDT(r.holdExp))) +
-        steps([["Reserve a seat and apply", "Submitted " + fmtDT(r.created), "done"], ["The TIIP team reviews it", r.reply ? "You answered their question" : "You'll get an email with the decision", "now"], ["Pay to confirm", "Within " + st.payHours + " hours of approval"]]) +
+        steps([["Seat reserved, qualification submitted", fmtDT(r.created), "done"], ["The TIIP team checks your qualification", r.reply ? "You answered their question" : "You'll get an email with the decision", "now"], ["Pay to confirm", "Within " + st.payHours + " hours of approval"]]) +
         "<p>You won't be charged unless you're approved.</p>" + confirmBlock(r, "withdraw", "Withdraw and release your seat?", "Withdraw", "Keep my seat") +
         '<div class="reg-links"><button class="linkbtn" data-act="view-app" data-id="' + r.id + '">View my application</button>' + (ui.confirm === r.id ? "" : '<button class="linkbtn danger" data-act="ask-withdraw" data-id="' + r.id + '">Withdraw</button>') + "</div>";
       foot = "Seats held: counted against the " + c.cap + " seats until a decision.";
@@ -656,7 +669,7 @@
         '<button class="btn btn-primary" data-act="reply" data-id="' + r.id + '">Send reply</button>';
     } else if (k === "approved") {
       b = '<span class="reg-status st-ok">✓ Approved</span><h3>Pay to confirm your seat</h3>' + countdown("Pay by " + fmtDT(r.payBy), r.payBy) +
-        steps([["Reserve a seat and apply", "", "done"], ["Approved", fmtDT(r.approvedAt), "done"], ["Pay to confirm", "Your seat is released if payment isn't made in time", "now"]]) +
+        steps([["Qualification submitted", "", "done"], ["Approved", fmtDT(r.approvedAt), "done"], ["Pay to confirm", "Your seat is released if payment isn't made in time", "now"]]) +
         '<button class="btn btn-gold" data-act="pay" data-id="' + r.id + '">Pay ' + money(price.amount, e.currency) + "</button>";
       foot = "Your Level 1 approval stays on your account even if the payment window passes.";
     } else if (k === "paid" || k === "cancel_requested") {
@@ -679,7 +692,7 @@
     } else if (k === "expired" || k === "withdrawn") {
       b = '<span class="reg-status st-dim">' + (k === "expired" ? "Hold ended" : "Withdrawn") + "</span><h3>" + (k === "expired" ? "Your seat hold ended" : "You withdrew your application") + "</h3><p>" +
         (k === "expired" ? "The seat was released. You can reserve again while seats remain." : "Your seat was released. You can apply again while seats remain.") + "</p>" +
-        (full ? '<div class="reg-msg warn"><b>This event is now full</b></div>' : '<button class="btn btn-gold" data-act="apply">Reserve a seat &amp; apply</button>');
+        (full ? '<div class="reg-msg warn"><b>This event is now full</b></div>' : '<button class="btn btn-gold" data-act="apply">Reserve a seat &amp; submit qualification</button>');
     } else if (k === "lapsed" || k === "approved-elig" || (k === "refunded" && S.elig[S.persona] && S.elig[S.persona].l1 === "approved" && e.level === 1)) {
       var el = S.elig[S.persona];
       b = '<span class="reg-status ' + (k === "lapsed" ? "st-dim" : "st-ok") + '">' + (k === "lapsed" ? "Payment window closed" : k === "refunded" ? "Refunded" : "✓ Approved for Level 1") + "</span>" +
@@ -741,27 +754,41 @@
 
   function openApply() {
     var e = ev(), st = set(), p = PERSONAS[S.persona];
-    var html = "<h2>Apply for " + esc(e.title) + '</h2><p class="sub">' + esc(e.levelName) + " · " + esc(e.datesLong) + ". Submitting holds a seat for " + st.holdHours + " hours while the TIIP team reviews your application. Demo answers are filled in.</p>" +
+    var html = "<h2>Apply for " + esc(e.title) + '</h2><p class="sub">' + esc(e.levelName) + " · " + esc(e.datesLong) + ". Submitting your qualification holds a seat for " + st.holdHours + " hours while the TIIP team checks it. Demo answers are filled in.</p>" +
       '<form class="x-form" id="apply-form" novalidate><div class="form-err" id="ap-err" hidden></div>' +
       "<fieldset><legend>Which describes you best?</legend>" + CATEGORIES.map(function (c, i) {
         return '<label class="opt"><input type="radio" name="ap-cat" value="' + c.code + '"' + (i === 0 ? " checked" : "") + "><span><b>" + esc(c.label) + "</b>" + (c.hint ? "<small>" + esc(c.hint) + "</small>" : "") + "</span></label>";
       }).join("") + "</fieldset>" +
+      '<div class="f ap-proof"><label class="l" for="ap-docs">Proof of qualification <span class="req">Required</span></label><div class="hint" id="ap-proof-hint">' + esc(CATEGORIES[0].proof) + '</div>' +
+      '<input type="file" id="ap-docs" multiple accept=".pdf,.jpg,.jpeg,.png"><div class="file-list" id="ap-files"></div></div>' +
       '<div class="row2"><div class="f"><label class="l" for="ap-role">Current role or programme</label><input id="ap-role" value="Trainee counsellor, MSc Counselling (year 2)"></div>' +
       '<div class="f"><label class="l" for="ap-org">Organisation or university</label><input id="ap-org" value="Sample University"></div></div>' +
       '<div class="f"><label class="l" for="ap-cred">Licence, registration or student number</label><input id="ap-cred" value="Student no. 2209134"><div class="hint">If you have one. Leave blank if not.</div></div>' +
-      '<div class="f"><label class="l" for="ap-docs">Supporting documents</label><input type="file" id="ap-docs" multiple><div class="hint">Licence, student ID or transcript, enrolment letter, or certificate.</div><div class="file-list" id="ap-files">Attached: Zaid_Mahmood_student_ID.pdf (sample)</div></div>' +
       '<div class="f"><label class="l" for="ap-why">Why do you want to take TIIP Level 1?</label><textarea id="ap-why" rows="3">I\'m in my second year of counselling training and many of my placement clients are Muslim. I want a model that takes their faith seriously and fits with my clinical training.</textarea></div>' +
       "<fieldset><legend>Tuition</legend>" + e.tuition.map(function (t, i) {
         return '<label class="opt"><input type="radio" name="ap-rate" value="' + t.code + '"' + (i === 1 ? " checked" : "") + '><span><span class="amt">' + money(t.amount, e.currency) + "</span><b>" + esc(t.label) + "</b><small>" + esc(t.note) + "</small></span></label>";
       }).join("") + "</fieldset>" +
       '<label class="check"><input type="checkbox" id="ap-ok" checked> <span>The information is accurate, and I\'ve read the cancellation policy.</span></label>' +
-      '<button class="btn btn-gold" type="submit">Reserve my seat &amp; submit</button>' +
+      '<button class="btn btn-gold" type="submit">Submit qualification &amp; reserve my seat</button>' +
       '<p class="hint" style="margin-top:10px;">Signed in as ' + esc(p.name) + ". Nothing leaves your browser in this mock-up.</p></form>";
     openModal(html);
     var files = ["Zaid_Mahmood_student_ID.pdf"];
+    var drawFiles = function () {
+      $("ap-files").innerHTML = files.length
+        ? files.map(function (f, i) { return '<span class="fchip">' + esc(f) + (i === 0 && f === "Zaid_Mahmood_student_ID.pdf" ? " <em>(sample)</em>" : "") + ' <button type="button" class="linkbtn" data-rm="' + i + '">Remove</button></span>'; }).join("")
+        : '<span class="none">No file attached yet. You can\'t reserve a seat without one.</span>';
+    };
+    drawFiles();
     $("ap-docs").addEventListener("change", function () {
-      files = ["Zaid_Mahmood_student_ID.pdf"].concat([].map.call(this.files, function (f) { return f.name; }));
-      $("ap-files").textContent = "Attached: " + files.join(", ");
+      files = files.concat([].map.call(this.files, function (f) { return f.name; }).filter(function (n) { return files.indexOf(n) < 0; }));
+      this.value = ""; drawFiles();
+    });
+    $("ap-files").addEventListener("click", function (ev3) {
+      var b = ev3.target.closest("[data-rm]"); if (!b) return;
+      files.splice(+b.getAttribute("data-rm"), 1); drawFiles();
+    });
+    [].forEach.call(document.querySelectorAll('input[name="ap-cat"]'), function (inp) {
+      inp.addEventListener("change", function () { $("ap-proof-hint").textContent = catOf(this.value).proof; });
     });
     $("apply-form").addEventListener("submit", function (ev2) {
       ev2.preventDefault();
@@ -769,12 +796,12 @@
       var rate = (document.querySelector('input[name="ap-rate"]:checked') || {}).value;
       var role = $("ap-role").value.trim(), org = $("ap-org").value.trim(), why = $("ap-why").value.trim();
       var errs = [];
+      if (!files.length) errs.push("proof of your qualification");
       if (!role) errs.push("your current role or programme");
       if (!org) errs.push("your organisation or university");
       if (!why) errs.push("why you want to take Level 1");
       if (!$("ap-ok").checked) errs.push("the confirmation tick");
-      if (rate === "student" && !files.length) errs.push("a student ID or transcript for the student rate");
-      if (errs.length) { var er = $("ap-err"); er.hidden = false; er.textContent = "Please add " + errs.join(", ") + "."; return; }
+      if (errs.length) { var er = $("ap-err"); er.hidden = false; er.textContent = "Please add " + errs.join(", ") + "."; er.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
       if (apply({ category: cat, role: role, org: org, cred: $("ap-cred").value.trim(), docs: files.slice(), statement: why, rate: rate })) {
         $("x-overlay").hidden = true; document.body.style.overflow = "";
         save(); render();
@@ -792,7 +819,7 @@
     var e = ev(r.ev);
     return '<div class="ad-kv"><div><small>Category</small>' + esc(catLabel(r.category)) + "</div><div><small>Role or programme</small>" + esc(r.role || "—") + "</div><div><small>Organisation</small>" + esc(r.org || "—") + "</div>" +
       "<div><small>Licence or student no.</small>" + esc(r.cred || "—") + "</div><div><small>Tuition requested</small>" + esc(tuition(e, r.rate).label) + " · " + money(tuition(e, r.rate).amount, e.currency) + "</div>" +
-      '<div><small>Documents</small><div class="ad-docs">' + (r.docs.length ? r.docs.map(function (d) { return "<span>" + esc(d) + "</span>"; }).join("") : "<span>None</span>") + "</div></div></div>" +
+      '<div class="ad-proof"><small>Proof of qualification</small><div class="ad-docs">' + (r.docs.length ? r.docs.map(function (d) { return "<span>" + esc(d) + "</span>"; }).join("") : "<span>None uploaded</span>") + '</div><div class="ad-exp">Expected for this category: ' + esc(catOf(r.category).proof.replace(/^Upload (your |the )?/, "").replace(/\.$/, "")) + "</div></div></div>" +
       (r.statement ? '<div class="ad-quote">' + esc(r.statement) + "</div>" : "");
   }
 
@@ -1099,7 +1126,7 @@
     } else if (tab === "settings") {
       html += '<div class="ad-set">' +
         '<div class="ev-box"><label for="set-cap">Capacity</label><input id="set-cap" type="number" min="1" max="500" value="' + st.capacity + '"><p class="mt-1">Seats in use: ' + c.used + ". Holds and unpaid approvals count against capacity.</p></div>" +
-        '<div class="ev-box"><label for="set-hold">Seat hold after applying</label><select id="set-hold">' + [24, 36, 48].map(function (h) { return "<option value=\"" + h + "\"" + (st.holdHours === h ? " selected" : "") + ">" + h + " hours</option>"; }).join("") + '</select><p class="mt-1">How long a Level 1 applicant\'s seat is held while the team reviews.</p></div>' +
+        '<div class="ev-box"><label for="set-hold">Seat hold after applying</label><select id="set-hold">' + [24, 36, 48, 72].map(function (h) { return "<option value=\"" + h + "\"" + (st.holdHours === h ? " selected" : "") + ">" + h + " hours</option>"; }).join("") + '</select><p class="mt-1">How long a Level 1 applicant\'s seat is held while the team checks their qualification.</p></div>' +
         '<div class="ev-box"><label for="set-exp">If the hold ends before review</label><select id="set-exp"><option value="release"' + (st.onExpiry === "release" ? " selected" : "") + '>Release the seat</option><option value="extend"' + (st.onExpiry === "extend" ? " selected" : "") + '>Keep holding until reviewed</option></select><p class="mt-1">Releasing is fairer to people waiting; extending is kinder to applicants when the team is slow.</p></div>' +
         '<div class="ev-box"><label for="set-pay">Time to pay after approval</label><select id="set-pay">' + [24, 48, 72].map(function (h) { return "<option value=\"" + h + "\"" + (st.payHours === h ? " selected" : "") + ">" + h + " hours</option>"; }).join("") + '</select><p class="mt-1">A reminder goes out 12 hours before the deadline.</p></div>' +
         "</div><p class=\"mt-1 muted\">Changes apply to new holds and approvals. " + (e.level === 2 ? "Level 2 uses a fixed " + CHECKOUT_MIN + "-minute checkout hold." : "") + "</p>";
@@ -1133,7 +1160,7 @@
       return "The attendee profile lists every event " + nm + " has registered for, with status and full details once paid.";
     }
     var map = {
-      apply: "Click <b>Reserve a seat &amp; apply</b>. " + nm + " is Level 0, so Level 1 needs the team's approval.",
+      apply: "Click <b>Reserve a seat &amp; submit qualification</b>. " + nm + " is Level 0, so the team checks their qualification before they can pay.",
       held: nm + "'s seat is held. Open the <b>Admin console</b> to review the application, or press <b>+12 h</b> to watch the hold run down.",
       info: "Answer the team's question in the registration card to put the application back in review.",
       approved: "Approved. Pay to confirm the seat. Card 4000 0000 0000 0002 shows a decline; press <b>+12 h</b> a few times to see the payment window close.",
