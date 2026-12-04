@@ -125,8 +125,7 @@
 @media (max-width: 640px) { .ev-route { grid-template-columns: 1fr; } .ev-route div, .ev-route div:first-child, .ev-route div:last-child { border-radius: 0; border-left: 1px solid var(--emerald-100); } .ev-route div + div { border-top: 0; } .ev-route div:first-child { border-radius: 14px 14px 0 0; } .ev-route div:last-child { border-radius: 0 0 14px 14px; } }
 
 /* Schedule */
-.ev-tz { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 16px; font-size: .9rem; color: var(--ink-500); }
-.ev-tz .chip { padding: .35em .9em; font-size: .82rem; }
+.ev-tz { margin: 6px 0 16px; font-size: .9rem; color: var(--ink-500); }
 .ev-day { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; padding: 18px 0; border-top: 1px solid var(--cream-200); }
 .ev-day:first-of-type { border-top: 0; }
 .ev-day .when b { display: block; font-family: var(--font-head); font-size: 1.35rem; color: var(--ink-950); line-height: 1.1; }

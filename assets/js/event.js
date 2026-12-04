@@ -176,7 +176,7 @@
     var t = Date.now();
     var s = {
       v: 1, seededAt: t, offset: 0, persona: "zaid", eventId: "london-l1-2027", screen: "event",
-      adminTab: "review", regFilter: "all", tz: "venue", seq: 1040,
+      adminTab: "review", regFilter: "all", seq: 1040,
       settings: {}, regs: [], payments: [], emails: [],
       elig: { zaid: { l1: "none" }, imran: { l1: "approved", at: t - 200 * DAY, by: ADMIN }, nadia: { l1: "approved", at: t - 300 * DAY, by: ADMIN } }
     };
@@ -576,23 +576,13 @@
   }
 
   function secSchedule(e) {
-    var tzName = "your time";
-    try { tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || tzName; } catch (x) { /* ignore */ }
-    var conv = function (date, hm) {
-      if (S.tz === "venue") return hm;
-      var d = date.split("-"), t = hm.split(":");
-      var ms = Date.UTC(+d[0], +d[1] - 1, +d[2], +t[0], +t[1]) - e.utcOffset * HOUR;
-      var dt = new Date(ms), shift = dt.getDate() - (+d[2]);
-      return dt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + (shift > 0 ? " +1d" : shift < 0 ? " −1d" : "");
-    };
     return '<section class="ev-sec" id="schedule"><h2>Schedule</h2>' +
-      '<div class="ev-tz">Show times in <button type="button" class="chip' + (S.tz === "venue" ? " active" : "") + '" data-tz="venue">Venue time (' + e.tzLabel + ')</button>' +
-      '<button type="button" class="chip' + (S.tz === "local" ? " active" : "") + '" data-tz="local">My time (' + esc(tzName) + ")</button></div>" +
+      '<p class="ev-tz">In person at the venue. All times are local venue time (' + e.tzLabel + ').</p>' +
       e.schedule.map(function (d) {
         var dt = localDate(d.date);
-        return '<div class="ev-day"><div class="when"><b>' + dt.toLocaleDateString("en-GB", { weekday: "long" }) + "</b><span>" + dt.toLocaleDateString("en-GB", { day: "numeric", month: "long" }) + '</span><span class="hrs">' + conv(d.date, d.start) + " – " + conv(d.date, d.end) + "</span></div><div>" +
+        return '<div class="ev-day"><div class="when"><b>' + dt.toLocaleDateString("en-GB", { weekday: "long" }) + "</b><span>" + dt.toLocaleDateString("en-GB", { day: "numeric", month: "long" }) + '</span><span class="hrs">' + d.start + " – " + d.end + "</span></div><div>" +
           d.slots.map(function (s) {
-            return '<div class="ev-slot' + (s[3] ? " brk" : "") + '"><span class="t">' + conv(d.date, s[0]) + '</span><span class="s">' + esc(s[1]) + (s[2] ? "<small>" + esc(s[2]) + "</small>" : "") + "</span></div>";
+            return '<div class="ev-slot' + (s[3] ? " brk" : "") + '"><span class="t">' + s[0] + '</span><span class="s">' + esc(s[1]) + (s[2] ? "<small>" + esc(s[2]) + "</small>" : "") + "</span></div>";
           }).join("") + "</div></div>";
       }).join("") +
       '<p class="mt-1"><span class="sample-note">Sample agenda</span> Day times match the published event. Session topics follow the course description and will be replaced by the TIIP team\'s final agenda.</p></section>';
@@ -1230,13 +1220,12 @@
      Events
      ========================================================= */
   document.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-act],[data-adm],[data-go],[data-event-go],[data-tz],[data-pm],[data-adtab],[data-regf],[data-screen]");
+    var t = e.target.closest("[data-act],[data-adm],[data-go],[data-event-go],[data-pm],[data-adtab],[data-regf],[data-screen]");
     if (!t) { if (e.target === $("x-overlay")) closeModal(); return; }
     var id = t.getAttribute("data-id");
     if (t.hasAttribute("data-screen")) { go(t.getAttribute("data-screen")); return; }
     if (t.hasAttribute("data-go")) { if ($("x-overlay").hidden === false) { ui.ck = null; $("x-overlay").hidden = true; document.body.style.overflow = ""; } go(t.getAttribute("data-go"), { event: t.getAttribute("data-event") }); return; }
     if (t.hasAttribute("data-event-go")) { S.eventId = t.getAttribute("data-event-go"); S.screen = "event"; commit(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-    if (t.hasAttribute("data-tz")) { S.tz = t.getAttribute("data-tz"); commit(); return; }
     if (t.hasAttribute("data-adtab")) { S.adminTab = t.getAttribute("data-adtab"); commit(); return; }
     if (t.hasAttribute("data-regf")) { S.regFilter = t.getAttribute("data-regf"); commit(); return; }
     if (t.hasAttribute("data-pm")) { ui.ck.pm = t.getAttribute("data-pm"); renderCheckout(); return; }
